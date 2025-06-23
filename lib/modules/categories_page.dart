@@ -19,8 +19,8 @@ class _CategoriesPageState extends State<CategoriesPage> {
   bool isLoading = false;
   bool isSearching = false;
 
-  String selectedType = 'Movies';
-  String selectedGenre = '';
+  String selectedType = 'Movies'; //default
+  String selectedGenre = ''; // automatically default the first genre in tmdb list
   int selectedGenreId = 0;
   String searchQuery = '';
 
@@ -36,14 +36,14 @@ class _CategoriesPageState extends State<CategoriesPage> {
 
   try {
     if (selectedType == 'Movies') {
-      movieGenres = await TMDBService().fetchMovieGenres();
+      movieGenres = await TMDBService().fetchMovieGenres(); // list of genres
       if (movieGenres.isNotEmpty) {
-        selectedGenre = movieGenres[0]['name'];
+        selectedGenre = movieGenres[0]['name']; 
         selectedGenreId = movieGenres[0]['id'];
         await _loadContentByGenre(selectedGenreId);
       }
     } else {
-      tvGenres = await TMDBService().fetchTVGenres();
+      tvGenres = await TMDBService().fetchTVGenres(); // same like movies above
       if (tvGenres.isNotEmpty) {
         selectedGenre = tvGenres[0]['name'];
         selectedGenreId = tvGenres[0]['id'];
@@ -79,11 +79,11 @@ class _CategoriesPageState extends State<CategoriesPage> {
 }
 
 
-  // Show a bottom sheet to pick genre (Netflix-style)
+  // Show a bottom sheet to pick genre 
   void _showGenrePicker(BuildContext context) {
     final genres = selectedType == 'Movies' ? movieGenres : tvGenres;
 
-    showModalBottomSheet(
+    showModalBottomSheet( 
       context: context,
       backgroundColor: const Color.fromARGB(255, 39, 38, 38),
       shape: const RoundedRectangleBorder(
@@ -123,7 +123,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
     return Scaffold(
       backgroundColor: const Color.fromARGB(255, 39, 38, 38),
       appBar: AppBar(
-        automaticallyImplyLeading: false,
+        automaticallyImplyLeading: false, //remove bck button
         title: isSearching
             ? TextField(
                 autofocus: true,
@@ -136,8 +136,8 @@ class _CategoriesPageState extends State<CategoriesPage> {
                 onChanged: (value) => setState(() => searchQuery = value),
               )
             : Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
+                mainAxisAlignment: MainAxisAlignment.spaceBetween, //moovie n tv shows at the right side
+                children: [ 
                   const Text(
                     'Categories',
                     style: TextStyle(color: Colors.white, fontSize: 20),
@@ -204,7 +204,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              selectedGenre.isEmpty ? 'Select Genre' : selectedGenre,
+                              selectedGenre, 
                               style: const TextStyle(fontSize: 16),
                             ),
                             const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white70),
@@ -222,9 +222,9 @@ class _CategoriesPageState extends State<CategoriesPage> {
                         child: GridView.builder(
                           itemCount: items.length,
                           gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                            maxCrossAxisExtent: 160,
-                            mainAxisSpacing: 20,
-                            crossAxisSpacing: 20,
+                            maxCrossAxisExtent: 160, //width
+                            mainAxisSpacing: 20, //vertical
+                            crossAxisSpacing: 20, //horizintal
                             childAspectRatio: 0.6,
                           ),
                           itemBuilder: (context, index) {

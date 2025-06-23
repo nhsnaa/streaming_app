@@ -67,12 +67,6 @@ class _FeedbackPageState extends State<FeedbackPage> {
         title: const Text('Feedback'),
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.close),
-            onPressed: () => Navigator.pop(context),
-          ),
-        ],
       ),
       body: Column(
         children: [

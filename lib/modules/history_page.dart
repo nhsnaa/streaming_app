@@ -274,7 +274,7 @@ class _HistoryPageState extends State<HistoryPage> {
 
                       return Card(
                         color: Colors.grey[900],
-                        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), 
                         child: ListTile(
                           contentPadding: const EdgeInsets.all(8),
                           leading: posterPath != null

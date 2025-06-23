@@ -41,6 +41,7 @@ class _MovieInfoDialogState extends State<MovieInfoDialog> {
   Widget build(BuildContext context) {
     final item = widget.item;
     final screenWidth = MediaQuery.of(context).size.width;
+    final contentWidth = screenWidth > 800 ? 700.0 : screenWidth * 0.95;
 
     final title = item['title'] ?? item['name'] ?? 'No title';
     final overview = item['overview'] ?? 'No overview';
@@ -55,198 +56,181 @@ class _MovieInfoDialogState extends State<MovieInfoDialog> {
         genreIds.map((id) => genreMap[id] ?? 'Unknown').toList();
     final String genreText = genreNames.join(', ');
 
-    return Theme(
-      data: ThemeData.dark(),
-      child: DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.95,
-        maxChildSize: 0.95,
-        minChildSize: 0.6,
-        builder: (context, scrollController) => Container(
-          padding: const EdgeInsets.all(16),
-          decoration: const BoxDecoration(
-            color: Color.fromARGB(255, 41, 38, 38),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          child: isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : SingleChildScrollView(
-                  controller: scrollController,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+    return Dialog(
+      backgroundColor: const Color.fromARGB(255, 41, 38, 38),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      insetPadding: const EdgeInsets.all(20),
+      child: Container(
+        width: contentWidth,
+        padding: const EdgeInsets.all(20),
+        child: isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Close button
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: IconButton(
+                        icon: const Icon(Icons.close, color: Colors.white),
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                    ),
+
+                    // Poster
+                    if (posterPath != null)
                       Center(
-                        child: Container(
-                          width: 40,
-                          height: 5,
-                          margin: const EdgeInsets.only(bottom: 12),
-                          decoration: BoxDecoration(
-                            color: Colors.grey[600],
-                            borderRadius: BorderRadius.circular(10),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Image.network(
+                            'https://image.tmdb.org/t/p/w500$posterPath',
+                            width: screenWidth > 800
+                                ? 300
+                                : screenWidth * 0.6,
+                            fit: BoxFit.cover,
                           ),
                         ),
                       ),
 
-                      // Poster
-                      if (posterPath != null)
-                        Center(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
-                            child: Image.network(
-                              'https://image.tmdb.org/t/p/w500$posterPath',
-                              width: screenWidth * 0.6,
-                              fit: BoxFit.cover,
-                            ),
+                    const SizedBox(height: 16),
+
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
+                    _buildDetailRow('Release Date:', releaseDate),
+                    _buildDetailRowWithIcon(Icons.star, '$voteAverage/10'),
+                    _buildDetailRow('Language:', originalLanguage),
+                    _buildDetailRow('Genres:', genreText),
+
+                    const SizedBox(height: 14),
+
+                    const Text(
+                      'Overview:',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      overview,
+                      maxLines: _isExpanded ? null : 4, //description length for overview
+                      overflow: _isExpanded
+                          ? TextOverflow.visible
+                          : TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: Colors.white70,
+                        height: 1.5,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        setState(() {
+                          _isExpanded = !_isExpanded;
+                        });
+                      },
+                      child: Text(
+                        _isExpanded ? 'Show less ▲' : 'Read more ▼',
+                        style: const TextStyle(color: Colors.lightBlueAccent),
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.lightBlueAccent,
+                        minimumSize: const Size(120, 36),
+                      ),
+                      onPressed: () {
+                        Navigator.pop(context);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => DetailPage(item: item),
                           ),
-                        ),
-
-                      const SizedBox(height: 16),
-
-                      // Title
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          decoration: TextDecoration.none, // ✅ no underline
-                        ),
+                        );
+                      },
+                      icon: const Icon(Icons.play_arrow,
+                          color: Colors.black, size: 20),
+                      label: const Text(
+                        "Play Trailer",
+                        style: TextStyle(color: Colors.black),
                       ),
+                    ),
 
-                      const SizedBox(height: 12),
-
-                      _buildDetailRow('Release Date:', releaseDate),
-                      _buildDetailRowWithIcon(Icons.star, '$voteAverage/10'),
-                      _buildDetailRow('Language:', originalLanguage),
-                      _buildDetailRow('Genres:', genreText),
-
-                      const SizedBox(height: 14),
-
-                      const Text(
-                        'Overview:',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          decoration: TextDecoration.none,
+                    const SizedBox(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        FutureBuilder<bool>(
+                          future:
+                              WatchlistManager.isInWatchlist(item['id']),
+                          builder: (context, snapshot) {
+                            final isSaved = snapshot.data ?? false;
+                            return IconButton(
+                              icon: Icon(
+                                isSaved 
+                                    ? Icons.bookmark_added //icon bookmark
+                                    : Icons.bookmark_add_outlined,
+                                color: Colors.redAccent,
+                                size: 24,
+                              ),
+                              onPressed: () async {
+                                if (isSaved) {
+                                  await WatchlistManager
+                                      .removeFromWatchlist(item['id']);
+                                } else {
+                                  await WatchlistManager
+                                      .addToWatchlist(item);
+                                }
+                                setState(() {});
+                              },
+                            );
+                          },
                         ),
-                      ),
-                      const SizedBox(height: 6),
-
-                      Text(
-                        overview,
-                        maxLines: _isExpanded ? null : 4,
-                        overflow:
-                            _isExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: Colors.white70,
-                          height: 1.5,
-                          decoration: TextDecoration.none, // ✅ prevent underline
+                        const SizedBox(width: 8),
+                        FutureBuilder<bool>(
+                          future:
+                              FavoritesManager.isInFavorites(item['id']),
+                          builder: (context, snapshot) {
+                            final isFavorite = snapshot.data ?? false;
+                            return IconButton(
+                              icon: Icon(
+                                isFavorite 
+                                    ? Icons.favorite //icon favorite
+                                    : Icons.favorite_border,
+                                color: Colors.red,
+                                size: 24,
+                              ),
+                              onPressed: () async {
+                                if (isFavorite) {
+                                  await FavoritesManager
+                                      .removeFromFavorites(item['id']);
+                                } else {
+                                  await FavoritesManager
+                                      .addToFavorites(item);
+                                }
+                                setState(() {});
+                              },
+                            );
+                          },
                         ),
-                      ),
-
-                      TextButton(
-                        onPressed: () {
-                          setState(() {
-                            _isExpanded = !_isExpanded;
-                          });
-                        },
-                        child: Text(
-                          _isExpanded ? 'Show less ▲' : 'Read more ▼',
-                          style: const TextStyle(color: Colors.lightBlueAccent),
-                        ),
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.lightBlueAccent,
-                          minimumSize: const Size(120, 36),
-                        ),
-                        onPressed: () {
-                          Navigator.pop(context);
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => DetailPage(item: item),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.play_arrow,
-                            color: Colors.black, size: 20),
-                        label: const Text(
-                          "Play Trailer",
-                          style: TextStyle(color: Colors.black),
-                        ),
-                      ),
-
-                      const SizedBox(height: 20),
-
-                      // Bookmark & Favorite Icons
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          FutureBuilder<bool>(
-                            future:
-                                WatchlistManager.isInWatchlist(item['id']),
-                            builder: (context, snapshot) {
-                              final isSaved = snapshot.data ?? false;
-                              return IconButton(
-                                icon: Icon(
-                                  isSaved
-                                      ? Icons.bookmark_added
-                                      : Icons.bookmark_add_outlined,
-                                  color: Colors.redAccent,
-                                  size: 24,
-                                ),
-                                onPressed: () async {
-                                  if (isSaved) {
-                                    await WatchlistManager
-                                        .removeFromWatchlist(item['id']);
-                                  } else {
-                                    await WatchlistManager
-                                        .addToWatchlist(item);
-                                  }
-                                  setState(() {});
-                                },
-                              );
-                            },
-                          ),
-                          const SizedBox(width: 8),
-                          FutureBuilder<bool>(
-                            future:
-                                FavoritesManager.isInFavorites(item['id']),
-                            builder: (context, snapshot) {
-                              final isFavorite = snapshot.data ?? false;
-                              return IconButton(
-                                icon: Icon(
-                                  isFavorite
-                                      ? Icons.favorite
-                                      : Icons.favorite_border,
-                                  color: Colors.pinkAccent,
-                                  size: 24,
-                                ),
-                                onPressed: () async {
-                                  if (isFavorite) {
-                                    await FavoritesManager
-                                        .removeFromFavorites(item['id']);
-                                  } else {
-                                    await FavoritesManager
-                                        .addToFavorites(item);
-                                  }
-                                  setState(() {});
-                                },
-                              );
-                            },
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
+                  ],
                 ),
-        ),
+              ),
       ),
     );
   }
@@ -259,7 +243,6 @@ class _MovieInfoDialogState extends State<MovieInfoDialog> {
         style: const TextStyle(
           fontSize: 14,
           color: Colors.white70,
-          decoration: TextDecoration.none,
         ),
       ),
     );
@@ -278,7 +261,6 @@ class _MovieInfoDialogState extends State<MovieInfoDialog> {
             style: const TextStyle(
               fontSize: 14,
               color: Colors.white70,
-              decoration: TextDecoration.none,
             ),
           ),
         ],

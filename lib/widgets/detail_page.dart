@@ -47,7 +47,7 @@ class _DetailPageState extends State<DetailPage> {
 
   _hasTriedVideo = true;
 
-  if (!mounted) return; // 🛡 Prevent setState after dispose
+  if (!mounted) return; // Prevent setState after dispose
 
   if (key != null) {
     _controller = YoutubePlayerController.fromVideoId(
